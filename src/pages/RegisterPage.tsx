@@ -148,6 +148,7 @@ export const RegisterPage: React.FC = () => {
                   onChange={handleChange}
                   className="w-full text-xs font-bold text-campus-700 rounded-xl border border-campus-300 bg-campus-50/50 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-campus-500"
                 >
+                  <option value="admin">Administrator (Admin)</option>
                   <option value="student">Student Account</option>
                   <option value="officer">Security Officer</option>
                 </select>
@@ -163,7 +164,7 @@ export const RegisterPage: React.FC = () => {
                   onChange={handleChange}
                   className="w-full text-xs rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-campus-500 bg-white"
                 >
-  
+                  <option value="System Administration">System Administration</option>
                   <option value="School of Computing & Engineering">School of Computing & Engineering</option>
                   <option value="School of Business & Economics">School of Business & Economics</option>
                   <option value="Faculty of Health & Medical Sciences">Faculty of Health & Medical Sciences</option>
