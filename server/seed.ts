@@ -7,16 +7,16 @@ export async function seedDatabase() {
 
   // Clear existing tables in correct dependency order
   await db.exec(`
-    DELETE FROM audit_logs;
-    DELETE FROM notifications;
-    DELETE FROM handovers;
-    DELETE FROM matches;
-    DELETE FROM claims;
-    DELETE FROM found_items;
-    DELETE FROM lost_items;
-    DELETE FROM locations;
-    DELETE FROM categories;
-    DELETE FROM users;
+    DELETE FROM audit_logs WHERE true;
+    DELETE FROM notifications WHERE true;
+    DELETE FROM handovers WHERE true;
+    DELETE FROM matches WHERE true;
+    DELETE FROM claims WHERE true;
+    DELETE FROM found_items WHERE true;
+    DELETE FROM lost_items WHERE true;
+    DELETE FROM locations WHERE true;
+    DELETE FROM categories WHERE true;
+    DELETE FROM users WHERE true;
   `);
 
   // 1. SEED CATEGORIES (Section 6)

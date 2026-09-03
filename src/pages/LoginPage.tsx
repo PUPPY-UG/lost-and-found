@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LogIn, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -110,7 +110,56 @@ export const LoginPage: React.FC = () => {
             </Link>
           </div>
         </div>
+
+        {/* Quick Demo Logins Card */}
+        <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+              ⚡ Quick Demo Logins (1-Click)
+            </span>
+            <span className="text-[10px] text-slate-400">Pre-seeded accounts</span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setIdentifier('admin@campus.edu');
+                setPassword('admin123');
+              }}
+              className="px-2.5 py-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-left transition-all shadow-xs group"
+            >
+              <div className="text-[11px] font-bold text-purple-700 group-hover:text-purple-800">👑 Admin</div>
+              <div className="text-[10px] text-slate-400 truncate">admin@campus.edu</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIdentifier('security@campus.edu');
+                setPassword('officer123');
+              }}
+              className="px-2.5 py-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-left transition-all shadow-xs group"
+            >
+              <div className="text-[11px] font-bold text-blue-700 group-hover:text-blue-800">🛡️ Officer</div>
+              <div className="text-[10px] text-slate-400 truncate">security@campus.edu</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIdentifier('alex.kim@campus.edu');
+                setPassword('student123');
+              }}
+              className="px-2.5 py-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-left transition-all shadow-xs group"
+            >
+              <div className="text-[11px] font-bold text-emerald-700 group-hover:text-emerald-800">🎓 Student</div>
+              <div className="text-[10px] text-slate-400 truncate">alex.kim@campus.edu</div>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
 };
+

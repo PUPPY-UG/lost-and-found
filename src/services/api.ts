@@ -16,6 +16,23 @@ import {
 
 const API_BASE = '/api';
 
+// Backend server base URL — used to resolve /uploads/ image paths
+// In development, Vite proxies /uploads to localhost:5000 so an empty string works.
+// In production builds the backend serves both the API and static files from the same origin.
+const BACKEND_ORIGIN = '';
+
+/**
+ * Resolves a stored image_url (which may be a relative /uploads/... path)
+ * to an absolute URL safe to use as an <img src>.
+ */
+export function getImageUrl(imageUrl: string | null | undefined): string | null {
+  if (!imageUrl) return null;
+  // Already an absolute URL (http/https or data: URI) — return as-is
+  if (/^(https?:|data:)/.test(imageUrl)) return imageUrl;
+  // Relative path — prefix with backend origin
+  return `${BACKEND_ORIGIN}${imageUrl}`;
+}
+
 class ApiService {
   private getHeaders(isFormData: boolean = false): HeadersInit {
     const headers: Record<string, string> = {};

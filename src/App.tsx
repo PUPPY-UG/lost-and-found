@@ -4,7 +4,9 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { Footer } from './components/Footer';
+
 
 // Public Pages
 import { LandingPage } from './pages/LandingPage';
@@ -60,12 +62,14 @@ const ProtectedLayout: React.FC = () => {
   return (
     <div className="flex min-h-[calc(100vh-4rem)]">
       <Sidebar />
-      <main className="flex-1 p-6 sm:p-8 overflow-y-auto max-w-7xl">
+      <main className="flex-1 p-3.5 sm:p-6 lg:p-8 pb-24 md:pb-8 overflow-y-auto max-w-7xl w-full min-w-0">
         <Outlet />
       </main>
+      <MobileBottomNav />
     </div>
   );
 };
+
 
 // Redirect /dashboard to role-specific home
 const RoleHomeRedirect: React.FC = () => {

@@ -102,8 +102,9 @@ export const Sidebar: React.FC = () => {
       };
 
   return (
-    <aside className="w-64 bg-white border-r border-slate-200/80 min-h-[calc(100vh-4rem)] flex flex-col justify-between p-4 shadow-sm shrink-0">
+    <aside className="hidden md:flex w-64 bg-white border-r border-slate-200/80 min-h-[calc(100vh-4rem)] flex-col justify-between p-4 shadow-sm shrink-0">
       <div>
+
         {/* ─── USER CARD ─── */}
         <div className={`rounded-2xl mb-5 p-4 bg-gradient-to-br ${theme.header} shadow-sm`}>
           <div className="flex items-center gap-3">

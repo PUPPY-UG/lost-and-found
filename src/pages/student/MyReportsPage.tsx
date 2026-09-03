@@ -11,7 +11,7 @@ import {
   CheckCircle2,
   Clock,
 } from 'lucide-react';
-import { api } from '../../services/api';
+import { api, getImageUrl } from '../../services/api';
 import { LostItem, FoundItem } from '../../types';
 import { StatusBadge } from '../../components/Badge';
 
@@ -119,7 +119,7 @@ export const MyReportsPage: React.FC = () => {
                 <div className="flex items-start gap-4">
                   {item.image_url ? (
                     <img
-                      src={item.image_url}
+                      src={getImageUrl(item.image_url)!}
                       alt={item.item_name}
                       className="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0"
                     />
@@ -198,7 +198,7 @@ export const MyReportsPage: React.FC = () => {
               <div className="flex items-start gap-4">
                 {item.image_url ? (
                   <img
-                    src={item.image_url}
+                    src={getImageUrl(item.image_url)!}
                     alt={item.item_name}
                     className="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0"
                   />

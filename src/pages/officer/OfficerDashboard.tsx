@@ -18,7 +18,7 @@ import {
   AlertTriangle,
   Activity,
 } from 'lucide-react';
-import { api } from '../../services/api';
+import { api, getImageUrl } from '../../services/api';
 import { Handover, FoundItem } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 
@@ -302,7 +302,7 @@ export const OfficerDashboard: React.FC = () => {
                   <div className="flex items-center gap-3">
                     {item.image_url ? (
                       <img
-                        src={item.image_url}
+                        src={getImageUrl(item.image_url)!}
                         alt={item.item_name}
                         className="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0"
                       />

@@ -3,7 +3,7 @@ import confetti from 'canvas-confetti';
 import { ShieldCheck, AlertCircle, FileText, CheckCircle2, ChevronRight, Lock } from 'lucide-react';
 import { Modal } from './Modal';
 import { FoundItem } from '../types';
-import { api } from '../services/api';
+import { api, getImageUrl } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 interface ClaimModalProps {
@@ -111,7 +111,7 @@ export const ClaimModal: React.FC<ClaimModalProps> = ({
           <div className="bg-campus-50/60 border border-campus-100 rounded-xl p-4 flex gap-4 items-center">
             {foundItem.image_url ? (
               <img
-                src={foundItem.image_url}
+                src={getImageUrl(foundItem.image_url)!}
                 alt={foundItem.item_name}
                 className="w-16 h-16 rounded-lg object-cover border border-campus-200 shrink-0"
               />

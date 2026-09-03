@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, Calendar, Tag, ShieldCheck, Sparkles, Lock } from 'lucide-react';
 import { StatusBadge } from './Badge';
 import { LostItem, FoundItem } from '../types';
+import { getImageUrl } from '../services/api';
 
 interface ItemCardProps {
   item: (LostItem | FoundItem) & { type?: 'lost' | 'found'; match_score?: number };
@@ -20,7 +21,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item, type }) => {
       <div className="relative h-44 bg-gradient-to-br from-slate-100 to-slate-200 overflow-hidden">
         {item.image_url ? (
           <img
-            src={item.image_url}
+            src={getImageUrl(item.image_url)!}
             alt={item.item_name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             onError={(e) => {

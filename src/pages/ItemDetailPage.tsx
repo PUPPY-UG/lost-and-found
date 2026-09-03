@@ -15,7 +15,7 @@ import {
   Phone,
   CheckCircle2,
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, getImageUrl } from '../services/api';
 import { LostItem, FoundItem, ItemMatch } from '../types';
 import { StatusBadge } from '../components/Badge';
 import { ClaimModal } from '../components/ClaimModal';
@@ -107,7 +107,7 @@ export const ItemDetailPage: React.FC = () => {
         <div className="lg:col-span-5 bg-slate-100 relative min-h-[300px] flex items-center justify-center overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-200">
           {item.image_url ? (
             <img
-              src={item.image_url}
+              src={getImageUrl(item.image_url)!}
               alt={item.item_name}
               className="w-full h-full object-cover max-h-[420px]"
             />
