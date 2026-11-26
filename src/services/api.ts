@@ -13,435 +13,218 @@ import {
   StudentDashboardSummary,
   AdminAnalytics,
 } from '../types';
-
-const API_BASE = '/api';
-
-// Backend server base URL — used to resolve /uploads/ image paths
-// In development, Vite proxies /uploads to localhost:5000 so an empty string works.
-// In production builds the backend serves both the API and static files from the same origin.
-const BACKEND_ORIGIN = '';
+import { localDb } from './localDb';
 
 /**
- * Resolves a stored image_url (which may be a relative /uploads/... path)
- * to an absolute URL safe to use as an <img src>.
+ * Resolves a stored image_url (external https:// URL or browser data: URI)
+ * to an image src safe for static GitHub Pages hosting.
  */
 export function getImageUrl(imageUrl: string | null | undefined): string | null {
   if (!imageUrl) return null;
-  // Already an absolute URL (http/https or data: URI) — return as-is
-  if (/^(https?:|data:)/.test(imageUrl)) return imageUrl;
-  // Relative path — prefix with backend origin
-  return `${BACKEND_ORIGIN}${imageUrl}`;
+  return imageUrl;
 }
 
 class ApiService {
-  private getHeaders(isFormData: boolean = false): HeadersInit {
-    const headers: Record<string, string> = {};
-    if (!isFormData) {
-      headers['Content-Type'] = 'application/json';
-    }
-    const token = localStorage.getItem('unifind_token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-    return headers;
-  }
-
-  private async handleResponse<T>(res: Response): Promise<T> {
-    const contentType = res.headers.get('content-type');
-    const isJson = contentType && contentType.includes('application/json');
-    const data = isJson ? await res.json() : await res.text();
-
-    if (!res.ok) {
-      const errorMsg = (data && data.error) || (data && data.message) || res.statusText || 'An unexpected error occurred';
-      throw new Error(errorMsg);
-    }
-
-    return data as T;
-  }
-
   // AUTH
-  async register(payload: any): Promise<{ user: User; token: string; message: string }> {
-    const res = await fetch(`${API_BASE}/auth/register`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  register(payload: any): Promise<{ user: User; token: string; message: string }> {
+    return localDb.register(payload);
   }
 
-  async login(payload: any): Promise<{ user: User; token: string; message: string }> {
-    const res = await fetch(`${API_BASE}/auth/login`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  login(payload: any): Promise<{ user: User; token: string; message: string }> {
+    return localDb.login(payload);
   }
 
-  async getCurrentUser(): Promise<{ user: User }> {
-    const res = await fetch(`${API_BASE}/auth/me`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getCurrentUser(): Promise<{ user: User }> {
+    return localDb.getCurrentUser();
   }
 
-  async resetPassword(payload: any): Promise<{ message: string }> {
-    const res = await fetch(`${API_BASE}/auth/reset-password`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  resetPassword(payload: any): Promise<{ message: string }> {
+    return localDb.resetPassword(payload);
   }
 
-  async demoSwitch(payload: { role?: string; email?: string }): Promise<{ user: User; token: string; message: string }> {
-    const res = await fetch(`${API_BASE}/auth/demo-switch`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  demoSwitch(payload: { role?: string; email?: string }): Promise<{ user: User; token: string; message: string }> {
+    return localDb.demoSwitch(payload);
   }
 
-  async getDemoUsers(): Promise<{ users: User[] }> {
-    const res = await fetch(`${API_BASE}/auth/demo-users`);
-    return this.handleResponse(res);
+  getDemoUsers(): Promise<{ users: User[] }> {
+    return localDb.getDemoUsers();
   }
 
   // METADATA
-  async getMeta(): Promise<{ categories: Category[]; locations: CampusLocation[] }> {
-    const res = await fetch(`${API_BASE}/meta`);
-    return this.handleResponse(res);
+  getMeta(): Promise<{ categories: Category[]; locations: CampusLocation[] }> {
+    return localDb.getMeta();
   }
 
   // IMAGE UPLOAD
-  async uploadImage(file: File): Promise<{ url: string }> {
-    const formData = new FormData();
-    formData.append('image', file);
-    const res = await fetch(`${API_BASE}/items/upload-image`, {
-      method: 'POST',
-      headers: this.getHeaders(true),
-      body: formData,
-    });
-    return this.handleResponse(res);
+  uploadImage(file: File): Promise<{ url: string }> {
+    return localDb.uploadImage(file);
   }
 
   // LOST ITEMS
-  async reportLostItem(payload: any): Promise<{ item: LostItem; message: string }> {
-    const res = await fetch(`${API_BASE}/items/lost`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  reportLostItem(payload: any): Promise<{ item: LostItem; message: string }> {
+    return localDb.reportLostItem(payload);
   }
 
-  async getLostItems(params?: Record<string, string>): Promise<{ items: LostItem[] }> {
-    const query = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/items/lost?${query}`);
-    return this.handleResponse(res);
+  getLostItems(params?: Record<string, string>): Promise<{ items: LostItem[] }> {
+    return localDb.getLostItems(params);
   }
 
-  async getLostItemDetails(id: string): Promise<{ item: LostItem; matches: ItemMatch[] }> {
-    const res = await fetch(`${API_BASE}/items/lost/${id}`);
-    return this.handleResponse(res);
+  getLostItemDetails(id: string): Promise<{ item: LostItem; matches: ItemMatch[] }> {
+    return localDb.getLostItemDetails(id);
   }
 
-  async getMyLostItems(): Promise<{ items: LostItem[] }> {
-    const res = await fetch(`${API_BASE}/items/my-lost`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getMyLostItems(): Promise<{ items: LostItem[] }> {
+    return localDb.getMyLostItems();
   }
 
-  async updateLostItemStatus(id: string, status: string): Promise<{ message: string }> {
-    const res = await fetch(`${API_BASE}/items/lost/${id}/status`, {
-      method: 'PATCH',
-      headers: this.getHeaders(),
-      body: JSON.stringify({ status }),
-    });
-    return this.handleResponse(res);
+  updateLostItemStatus(id: string, status: string): Promise<{ message: string }> {
+    return localDb.updateLostItemStatus(id, status);
   }
 
   // FOUND ITEMS
-  async reportFoundItem(payload: any): Promise<{ item: FoundItem; message: string }> {
-    const res = await fetch(`${API_BASE}/items/found`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  reportFoundItem(payload: any): Promise<{ item: FoundItem; message: string }> {
+    return localDb.reportFoundItem(payload);
   }
 
-  async getFoundItems(params?: Record<string, string>): Promise<{ items: FoundItem[] }> {
-    const query = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/items/found?${query}`);
-    return this.handleResponse(res);
+  getFoundItems(params?: Record<string, string>): Promise<{ items: FoundItem[] }> {
+    return localDb.getFoundItems(params);
   }
 
-  async getFoundItemDetails(id: string): Promise<{ item: FoundItem }> {
-    const res = await fetch(`${API_BASE}/items/found/${id}`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getFoundItemDetails(id: string): Promise<{ item: FoundItem }> {
+    return localDb.getFoundItemDetails(id);
   }
 
-  async getMyFoundItems(): Promise<{ items: FoundItem[] }> {
-    const res = await fetch(`${API_BASE}/items/my-found`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getMyFoundItems(): Promise<{ items: FoundItem[] }> {
+    return localDb.getMyFoundItems();
   }
 
-  async updateFoundItemStatus(id: string, payload: any): Promise<{ message: string }> {
-    const res = await fetch(`${API_BASE}/items/found/${id}/status`, {
-      method: 'PATCH',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  updateFoundItemStatus(id: string, payload: any): Promise<{ message: string }> {
+    return localDb.updateFoundItemStatus(id, payload);
   }
 
   // CLAIMS
-  async submitClaim(payload: any): Promise<{ claim: Claim; message: string }> {
-    const res = await fetch(`${API_BASE}/claims`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  submitClaim(payload: any): Promise<{ claim: Claim; message: string }> {
+    return localDb.submitClaim(payload);
   }
 
-  async getMyClaims(): Promise<{ claims: Claim[] }> {
-    const res = await fetch(`${API_BASE}/claims/my-claims`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getMyClaims(): Promise<{ claims: Claim[] }> {
+    return localDb.getMyClaims();
   }
 
-  async getAllClaims(params?: Record<string, string>): Promise<{ claims: Claim[] }> {
-    const query = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/claims?${query}`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getAllClaims(params?: Record<string, string>): Promise<{ claims: Claim[] }> {
+    return localDb.getAllClaims(params);
   }
 
-  async getClaimDetails(id: string): Promise<{ claim: Claim }> {
-    const res = await fetch(`${API_BASE}/claims/${id}`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getClaimDetails(id: string): Promise<{ claim: Claim }> {
+    return localDb.getClaimDetails(id);
   }
 
-  async reviewClaim(id: string, payload: { status: string; rejection_reason?: string; admin_notes?: string }): Promise<{ message: string }> {
-    const res = await fetch(`${API_BASE}/claims/${id}/review`, {
-      method: 'PATCH',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  reviewClaim(id: string, payload: { status: string; rejection_reason?: string; admin_notes?: string }): Promise<{ message: string }> {
+    return localDb.reviewClaim(id, payload);
   }
 
   // HANDOVERS
-  async lookupHandover(reference: string): Promise<{ claim: Claim; handover: Handover | null }> {
-    const res = await fetch(`${API_BASE}/handovers/lookup?reference=${encodeURIComponent(reference)}`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  lookupHandover(reference: string): Promise<{ claim: Claim; handover: Handover | null }> {
+    return localDb.lookupHandover(reference);
   }
 
-  async completeHandover(payload: { claim_id: string; id_verified: boolean; notes?: string; signature_name?: string }): Promise<{ message: string; handover: Handover }> {
-    const res = await fetch(`${API_BASE}/handovers`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  completeHandover(payload: { claim_id: string; id_verified: boolean; notes?: string; signature_name?: string }): Promise<{ message: string; handover: Handover }> {
+    return localDb.completeHandover(payload);
   }
 
-  async getHandoverHistory(params?: Record<string, string>): Promise<{ handovers: Handover[] }> {
-    const query = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/handovers?${query}`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getHandoverHistory(params?: Record<string, string>): Promise<{ handovers: Handover[] }> {
+    return localDb.getHandoverHistory(params);
   }
 
   // NOTIFICATIONS
-  async getNotifications(): Promise<{ notifications: NotificationItem[]; unread_count: number }> {
-    const res = await fetch(`${API_BASE}/notifications`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getNotifications(): Promise<{ notifications: NotificationItem[]; unread_count: number }> {
+    return localDb.getNotifications();
   }
 
-  async getUnreadNotificationCount(): Promise<{ count: number }> {
-    const res = await fetch(`${API_BASE}/notifications/unread-count`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getUnreadNotificationCount(): Promise<{ count: number }> {
+    return localDb.getUnreadNotificationCount();
   }
 
-  async markNotificationRead(id: string): Promise<{ message: string }> {
-    const res = await fetch(`${API_BASE}/notifications/${id}/read`, {
-      method: 'PATCH',
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  markNotificationRead(id: string): Promise<{ message: string }> {
+    return localDb.markNotificationRead(id);
   }
 
-  async markAllNotificationsRead(): Promise<{ message: string }> {
-    const res = await fetch(`${API_BASE}/notifications/mark-all-read`, {
-      method: 'PATCH',
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  markAllNotificationsRead(): Promise<{ message: string }> {
+    return localDb.markAllNotificationsRead();
   }
 
-  async deleteNotification(id: string): Promise<{ message: string }> {
-    const res = await fetch(`${API_BASE}/notifications/${id}`, {
-      method: 'DELETE',
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  deleteNotification(id: string): Promise<{ message: string }> {
+    return localDb.deleteNotification(id);
   }
 
   // STATS
-  async getPublicStats(): Promise<PublicStats> {
-    const res = await fetch(`${API_BASE}/stats/public`);
-    return this.handleResponse(res);
+  getPublicStats(): Promise<PublicStats> {
+    return localDb.getPublicStats();
   }
 
-  async getStudentSummary(userId: string): Promise<StudentDashboardSummary> {
-    const res = await fetch(`${API_BASE}/stats/student-summary/${userId}`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getStudentSummary(userId: string): Promise<StudentDashboardSummary> {
+    return localDb.getStudentSummary(userId);
   }
 
-  async getAdminAnalytics(): Promise<AdminAnalytics> {
-    const res = await fetch(`${API_BASE}/stats/admin`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getAdminAnalytics(): Promise<AdminAnalytics> {
+    return localDb.getAdminAnalytics();
   }
 
   // ADMIN OPERATIONS
-  async getAdminCategories(): Promise<{ categories: Category[] }> {
-    const res = await fetch(`${API_BASE}/admin/categories`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getAdminCategories(): Promise<{ categories: Category[] }> {
+    return localDb.getAdminCategories();
   }
 
-  async createCategory(payload: any): Promise<{ message: string; id: string }> {
-    const res = await fetch(`${API_BASE}/admin/categories`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  createCategory(payload: any): Promise<{ message: string; id: string }> {
+    return localDb.createCategory(payload);
   }
 
-  async updateCategory(id: string, payload: any): Promise<{ message: string }> {
-    const res = await fetch(`${API_BASE}/admin/categories/${id}`, {
-      method: 'PUT',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  updateCategory(id: string, payload: any): Promise<{ message: string }> {
+    return localDb.updateCategory(id, payload);
   }
 
-  async getAdminLocations(): Promise<{ locations: CampusLocation[] }> {
-    const res = await fetch(`${API_BASE}/admin/locations`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getAdminLocations(): Promise<{ locations: CampusLocation[] }> {
+    return localDb.getAdminLocations();
   }
 
-  async createLocation(payload: any): Promise<{ message: string; id: string }> {
-    const res = await fetch(`${API_BASE}/admin/locations`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  createLocation(payload: any): Promise<{ message: string; id: string }> {
+    return localDb.createLocation(payload);
   }
 
-  async updateLocation(id: string, payload: any): Promise<{ message: string }> {
-    const res = await fetch(`${API_BASE}/admin/locations/${id}`, {
-      method: 'PUT',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  updateLocation(id: string, payload: any): Promise<{ message: string }> {
+    return localDb.updateLocation(id, payload);
   }
 
-  async getAdminUsers(params?: Record<string, string>): Promise<{ users: User[] }> {
-    const query = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/admin/users?${query}`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getAdminUsers(params?: Record<string, string>): Promise<{ users: User[] }> {
+    return localDb.getAdminUsers(params);
   }
 
-  async createAdminUser(payload: any): Promise<{ message: string; user: User }> {
-    const res = await fetch(`${API_BASE}/admin/users`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  createAdminUser(payload: any): Promise<{ message: string; user: User }> {
+    return localDb.createAdminUser(payload);
   }
 
-  async deleteAdminUser(id: string): Promise<{ message: string }> {
-    const res = await fetch(`${API_BASE}/admin/users/${id}`, {
-      method: 'DELETE',
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  deleteAdminUser(id: string): Promise<{ message: string }> {
+    return localDb.deleteAdminUser(id);
   }
 
-  async updateAdminUserStatus(id: string, payload: any): Promise<{ message: string }> {
-    const res = await fetch(`${API_BASE}/admin/users/${id}/status`, {
-      method: 'PATCH',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  updateAdminUserStatus(id: string, payload: any): Promise<{ message: string }> {
+    return localDb.updateAdminUserStatus(id, payload);
   }
 
-  async adminResetUserPassword(id: string, payload: { new_password: string }): Promise<{ message: string }> {
-    const res = await fetch(`${API_BASE}/admin/users/${id}/reset-password`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return this.handleResponse(res);
+  adminResetUserPassword(id: string, payload: { new_password: string }): Promise<{ message: string }> {
+    return localDb.adminResetUserPassword(id, payload);
   }
 
-  async getAdminAuditLogs(params?: Record<string, string>): Promise<{ logs: AuditLog[] }> {
-    const query = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/admin/audit-logs?${query}`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  getAdminAuditLogs(params?: Record<string, string>): Promise<{ logs: AuditLog[] }> {
+    return localDb.getAdminAuditLogs(params);
   }
 
-  async exportReport(type: string): Promise<{ type: string; count: number; data: any[] }> {
-    const res = await fetch(`${API_BASE}/admin/export/${type}`, {
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  exportReport(type: string): Promise<{ type: string; count: number; data: any[] }> {
+    return localDb.exportReport(type);
   }
 
-  async resetDemoSeed(): Promise<{ message: string }> {
-    const res = await fetch(`${API_BASE}/seed/reset`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse(res);
+  resetDemoSeed(): Promise<{ message: string }> {
+    return localDb.resetDemoSeed();
   }
 }
 
